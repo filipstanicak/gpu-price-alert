@@ -115,4 +115,17 @@ products:
     mpns: ["11348-01-20G", "11348-10-20G", "11348-12-20G", "11348-08-20G", "11348-09-20G"]
     target_price: 949         # Amazon-Angebot 960 € ist weg, aktuell 1.044 € (Galaxus); ~9 % darunter
 
+  # ---------------- Headset ----------------
+  - id: nova-pro-omni
+    name: "SteelSeries Arctis Nova Pro Omni"
+    short_name: "Arctis Nova Pro Omni"
+    group: "Headset"
+    urls:                     # black, white, blue: identical except colour. NOT the older Arctis Nova Pro (Wireless)
+      - "https://geizhals.de/steelseries-arctis-nova-pro-omni-schwarz-61721-a3807293.html"
+      - "https://geizhals.de/steelseries-arctis-nova-pro-omni-weiss-61722-a3807299.html"
+      - "https://geizhals.de/steelseries-arctis-nova-pro-omni-blau-61723-a3807301.html"
+    mpns: ["61721", "61722", "61723"]
+    require_keywords: ["Omni"]
+    target_price: 299         # ~9 % unter aktuell 329 € (Coolblue, Black-Week-Preis)
+
 compare: []
