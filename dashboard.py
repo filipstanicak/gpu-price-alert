@@ -1,6 +1,6 @@
 """Static overview page with price-history charts.
 
-  python dashboard.py --out site      -> site/index.html (self-contained; only the Geist web font is loaded from jsDelivr)
+  python dashboard.py --out site      -> site/index.html (self-contained; only the Fira web fonts are loaded from jsDelivr)
 
 Built by the GitHub workflow after every polling run and published via GitHub Pages.
 """
@@ -81,145 +81,172 @@ TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preisalarm</title>
 <meta name="description" content="Bestpreise und Preisverlauf der beobachteten Produkte">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.2.5/index.css">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.2.5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.2.5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.2.5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/fira-code@5.2.5/index.css">
 <style>
-/* Tokens: cool neutral greys + one accent (emerald) that only ever means "at or below target". */
+/* Design system (ui-ux-pro-max, "price monitoring dashboard"): slate neutrals, blue for the price series,
+   green only for "target reached", amber only for warnings. Fira Sans for text, Fira Code for numbers. */
 :root {
   color-scheme: light;
-  --page: #f3f3f4; --surface: #fcfcfc; --raised: #ffffff;
-  --ink: #17171a; --ink-2: #4f4f57; --muted: #7c7c86;
-  --line: #e3e3e6; --line-strong: #cfcfd4;
-  --chart: #26262b; --chart-fill: rgba(38,38,43,0.07);
-  --accent: #04704f; --accent-soft: rgba(4,112,79,0.09);
-  --warn-bg: #fdf3e3; --warn-line: #e3b066; --warn-ink: #5c3a06;
-  --shadow: 0 1px 2px rgba(23,23,26,0.04), 0 8px 24px -12px rgba(23,23,26,0.10);
+  --page: #f1f5f9; --surface: #fcfdfe; --raised: #ffffff; --bar: rgba(241,245,249,0.78);
+  --ink: #0f172a; --ink-2: #334155; --muted: #64748b;
+  --line: #e2e8f0; --line-strong: #cbd5e1;
+  --series: #2563eb; --series-fill: rgba(37,99,235,0.10);
+  --good: #15803d; --good-soft: rgba(21,128,61,0.10);
+  --warn: #b45309; --warn-bg: #fef6e7; --warn-line: #f2c879; --warn-ink: #78350f;
+  --ring: #0f172a;
+  --shadow: 0 1px 2px rgba(15,23,42,0.05), 0 10px 30px -16px rgba(15,23,42,0.18);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0b0b0d; --surface: #141417; --raised: #1b1b1f;
-    --ink: #ececef; --ink-2: #a7a7b0; --muted: #7a7a84;
-    --line: #232328; --line-strong: #34343b;
-    --chart: #e4e4e8; --chart-fill: rgba(228,228,232,0.06);
-    --accent: #3ecf9a; --accent-soft: rgba(62,207,154,0.10);
-    --warn-bg: #2a1f0f; --warn-line: #8a6222; --warn-ink: #f3d9a9;
-    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+    --page: #0f172a; --surface: #172033; --raised: #1e293b; --bar: rgba(15,23,42,0.72);
+    --ink: #f8fafc; --ink-2: #cbd5e1; --muted: #94a3b8;
+    --line: rgba(148,163,184,0.14); --line-strong: rgba(148,163,184,0.30);
+    --series: #60a5fa; --series-fill: rgba(96,165,250,0.12);
+    --good: #22c55e; --good-soft: rgba(34,197,94,0.13);
+    --warn: #f59e0b; --warn-bg: rgba(245,158,11,0.10); --warn-line: rgba(245,158,11,0.40); --warn-ink: #fcd9a0;
+    --ring: #f8fafc;
+    --shadow: 0 1px 2px rgba(0,0,0,0.25), 0 10px 30px -16px rgba(0,0,0,0.6);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0d; --surface: #141417; --raised: #1b1b1f;
-  --ink: #ececef; --ink-2: #a7a7b0; --muted: #7a7a84;
-  --line: #232328; --line-strong: #34343b;
-  --chart: #e4e4e8; --chart-fill: rgba(228,228,232,0.06);
-  --accent: #3ecf9a; --accent-soft: rgba(62,207,154,0.10);
-  --warn-bg: #2a1f0f; --warn-line: #8a6222; --warn-ink: #f3d9a9;
-  --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -12px rgba(0,0,0,0.5);
+  --page: #0f172a; --surface: #172033; --raised: #1e293b; --bar: rgba(15,23,42,0.72);
+  --ink: #f8fafc; --ink-2: #cbd5e1; --muted: #94a3b8;
+  --line: rgba(148,163,184,0.14); --line-strong: rgba(148,163,184,0.30);
+  --series: #60a5fa; --series-fill: rgba(96,165,250,0.12);
+  --good: #22c55e; --good-soft: rgba(34,197,94,0.13);
+  --warn: #f59e0b; --warn-bg: rgba(245,158,11,0.10); --warn-line: rgba(245,158,11,0.40); --warn-ink: #fcd9a0;
+  --ring: #f8fafc;
+  --shadow: 0 1px 2px rgba(0,0,0,0.25), 0 10px 30px -16px rgba(0,0,0,0.6);
 }
-/* Radius scale: cards 14px, inner elements 8px, interactive controls full pill. */
+/* Radius scale: panels 16px, inner elements 10px, controls full pill. */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--ink);
-  font: 15px/1.5 "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-feature-settings: "ss01"; -webkit-font-smoothing: antialiased; }
-.num { font-variant-numeric: tabular-nums; }
-main { max-width: 1120px; margin: 0 auto; padding: 40px 16px 56px; }
+  font: 16px/1.5 "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+.num { font-family: "Fira Code Variable", ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em; }
 a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+button:focus-visible, a:focus-visible, svg:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
 
-/* header */
-.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
-.top h1 { font-size: 28px; line-height: 1.1; margin: 0; font-weight: 640; letter-spacing: -0.025em; }
-.top p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
-.top p b { color: var(--ink); font-weight: 560; }
-.range { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
-  background: var(--surface); border: 1px solid var(--line); }
-.range button { font: inherit; font-size: 13px; font-weight: 500; padding: 6px 14px; border: 0; border-radius: 999px;
-  background: transparent; color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s; }
+/* sticky bar (frosted, solid fallback) */
+.bar { position: sticky; top: 0; z-index: 10; background: var(--bar); border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .bar { background: var(--page); } }
+@media (prefers-reduced-transparency: reduce) { .bar { background: var(--page); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.brand { font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.range { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.range button { font: inherit; font-size: 14px; font-weight: 500; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color .18s ease, color .18s ease; }
 .range button:hover { color: var(--ink); }
 .range button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
-.range button:active { transform: translateY(1px); }
-button:focus-visible, a:focus-visible, svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-.alert { margin: 24px 0 0; padding: 14px 16px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+main { padding-top: 28px; padding-bottom: 56px; }
+
+/* status tiles */
+.stats { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+.tile .k { font-size: 13px; color: var(--muted); }
+.tile .v { font-size: 26px; font-weight: 600; line-height: 1.2; margin-top: 4px; letter-spacing: -0.02em; }
+.tile .v small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.tile .s { font-size: 14px; color: var(--ink-2); margin-top: 2px; overflow-wrap: anywhere; }
+.tile.good { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+.tile.good .v { color: var(--good); }
+.tile.stale { border-color: var(--warn-line); background: var(--warn-bg); }
+.tile.stale .v { color: var(--warn); }
+
+.alert { margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; font-size: 15px;
   background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-line); }
-.alert strong { font-weight: 640; }
+.alert strong { font-weight: 600; }
 
-/* summary */
-.summary { margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-  box-shadow: var(--shadow); overflow: hidden; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted); padding: 12px 18px 10px; }
+/* summary table (also the accessible fallback for the charts) */
+.panel { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+caption { text-align: left; padding: 16px 18px 4px; font-weight: 600; font-size: 16px; }
+th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 10px 18px; }
 td { padding: 12px 18px; border-top: 1px solid var(--line); vertical-align: baseline; }
 th.r, td.r { text-align: right; white-space: nowrap; }
-td.name a { text-decoration: none; font-weight: 540; }
+td.name a { text-decoration: none; font-weight: 500; }
 td.name a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
-td.name small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 1px; }
-tr.grp td { border-top: 1px solid var(--line); padding: 16px 18px 6px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
-tbody tr.grp:first-child td { border-top: 0; }
-.hit { color: var(--accent); font-weight: 600; }
+td.name small { display: block; color: var(--muted); font-size: 13px; }
+tr.grp th { border-top: 1px solid var(--line); padding: 14px 18px 4px; font-size: 13px; color: var(--muted); font-weight: 500; }
+tbody tr:not(.grp):hover td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.hit { color: var(--good); font-weight: 600; }
 .none { color: var(--muted); }
 
-/* cards */
-h2 { font-size: 17px; font-weight: 620; letter-spacing: -0.01em; margin: 44px 0 14px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
-  padding: 18px 18px 10px; position: relative; transition: border-color .2s; }
+/* product cards */
+h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 40px 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 18px 18px 10px; position: relative; transition: border-color .2s ease; }
 .card:hover { border-color: var(--line-strong); }
-.card.is-hit { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.card.is-hit { border-color: color-mix(in srgb, var(--good) 50%, var(--line)); }
 .card-head { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; }
-.card h3 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.005em; }
+.card h3 { font-size: 16px; font-weight: 600; margin: 0; }
 .card h3 a { text-decoration: none; }
 .card h3 a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
-.card .shop { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
-.card .now { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; text-align: right; line-height: 1.15; }
-.card .delta { font-size: 12.5px; color: var(--ink-2); text-align: right; margin-top: 3px; }
-.card .delta.hit { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); }
-.plot { position: relative; height: 176px; margin-top: 14px; }
+.card .shop { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+.card .now { font-size: 24px; font-weight: 600; text-align: right; line-height: 1.15; }
+.card .delta { font-size: 13px; color: var(--ink-2); text-align: right; margin-top: 4px; }
+.card .delta.hit { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--good-soft); }
+.plot { position: relative; height: 180px; margin-top: 14px; }
 .plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.empty { height: 176px; margin: 14px 0 8px; display: grid; place-items: center; text-align: center; padding: 0 24px;
-  color: var(--muted); font-size: 13px; border-radius: 8px; background: var(--page); }
-.tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.empty { height: 180px; margin: 14px 0 8px; display: grid; place-items: center; text-align: center; padding: 0 24px;
+  color: var(--muted); font-size: 14px; border-radius: 10px; border: 1px dashed var(--line-strong); }
+.tick { fill: var(--muted); font-size: 11px; font-family: "Fira Code Variable", ui-monospace, monospace; }
 .tip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid var(--line-strong);
-  border-radius: 8px; padding: 7px 10px; font-size: 12px; box-shadow: var(--shadow); white-space: nowrap;
-  display: none; z-index: 1; }
-.tip strong { display: block; font-size: 14px; font-weight: 600; }
+  border-radius: 10px; padding: 8px 11px; font-size: 13px; box-shadow: var(--shadow); white-space: nowrap; display: none; z-index: 1; }
+.tip strong { display: block; font-size: 15px; font-weight: 600; }
 .tip span { color: var(--ink-2); }
 
-footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px;
-  max-width: 70ch; line-height: 1.6; }
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; max-width: 70ch; }
 
+@media (max-width: 760px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stats .tile:nth-child(2) { grid-column: 1 / -1; order: -1; }
+}
 @media (max-width: 640px) {
-  main { padding-top: 28px; }
-  .top h1 { font-size: 24px; }
+  .range button { min-height: 40px; padding: 0 12px; }
+  .brand { font-size: 16px; }
   .hide-sm { display: none; }
-  th, td { padding-left: 14px; padding-right: 14px; }
+  th, td, caption { padding-left: 14px; padding-right: 14px; }
   .grid { grid-template-columns: 1fr; }
+  .tile .v { font-size: 22px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card { animation: rise .45s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i, 0) * 40ms); }
-  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  .tile, .card { animation: rise .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 }
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <div>
-      <h1>Preisalarm</h1>
-      <p id="meta"></p>
-    </div>
+<header class="bar">
+  <div class="wrap">
+    <span class="brand">Preisalarm</span>
     <div class="range" role="group" aria-label="Zeitraum der Diagramme">
       <button type="button" data-range="86400000">24 Std.</button>
       <button type="button" data-range="604800000">7 Tage</button>
       <button type="button" data-range="0" aria-pressed="true">Alles</button>
     </div>
-  </header>
+  </div>
+</header>
+<main class="wrap">
   <div id="alert" class="alert" role="alert" hidden></div>
+  <section class="stats" id="stats" aria-label="Status"></section>
 
-  <section class="summary" aria-label="Übersicht">
+  <section class="panel" aria-label="Übersicht">
     <table>
-      <thead><tr><th>Produkt</th><th class="r">Bestpreis</th><th class="r">Zum Ziel</th>
-        <th class="r hide-sm">Tiefstpreis</th></tr></thead>
+      <caption>Übersicht</caption>
+      <thead><tr><th scope="col">Produkt</th><th scope="col" class="r">Bestpreis</th><th scope="col" class="r">Zum Ziel</th>
+        <th scope="col" class="r hide-sm">Tiefstpreis</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </section>
@@ -254,13 +281,16 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
     const d = c.current - c.target;
     return d <= 0 ? "Ziel erreicht" : fmtWhole(d) + " über Ziel";
   };
+  let tileIndex = 0;
+  const tile = (cls, k, v, s) => {
+    const t = el("div", { class: "tile" + (cls ? " " + cls : ""), style: "--i:" + tileIndex++ });
+    t.append(el("div", { class: "k" }, k));
+    const vv = el("div", { class: "v" }); typeof v === "string" ? (vv.textContent = v) : vv.append(...v); t.append(vv);
+    if (s) t.append(el("div", { class: "s" }, s));
+    return t;
+  };
 
-  const hits = DATA.cards.filter(isHit).length;
-  const meta = document.getElementById("meta");
-  meta.append(DATA.cards.length + " Produkte, ", el("b", {}, hits ? hits + " am Ziel" : "keins am Ziel"),
-              ". Stand " + fDateTime.format(DATA.generated));
-
-  // token expiry warning, checked against the viewer's clock so it also shows once the page stopped updating
+  // ---------- token expiry warning (viewer's clock, so it also shows once the page stopped updating) ----------
   if (DATA.token_expires) {
     const exp = new Date(DATA.token_expires + "T23:59:59+01:00");
     const days = Math.ceil((exp - Date.now()) / 86400000);
@@ -275,20 +305,38 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
     }
   }
 
+  // ---------- status tiles ----------
+  const stats = document.getElementById("stats");
+  const priced = DATA.cards.filter(c => c.current != null && c.target);
+  const hits = DATA.cards.filter(isHit);
+  stats.append(tile(hits.length ? "good" : "", "Am Ziel",
+    [document.createTextNode(String(hits.length)), el("small", {}, " von " + DATA.cards.length)],
+    hits.length ? hits.map(c => c.label).join(", ") : "Noch kein Produkt"));
+  const closest = priced.filter(c => !isHit(c)).sort((a, b) => (a.current - a.target) / a.target - (b.current - b.target) / b.target)[0];
+  stats.append(closest
+    ? tile("", "Am nächsten dran", closest.label, fmtWhole(closest.current - closest.target) + " über dem Ziel von " + fmtEur(closest.target))
+    : tile("", "Am nächsten dran", "-", "Keine weiteren Preise"));
+  const ageMin = Math.max(0, Math.round((Date.now() - DATA.generated) / 60000));
+  const ageText = ageMin < 1 ? "gerade eben" : ageMin < 60 ? "vor " + ageMin + " Min." : ageMin < 48 * 60 ? "vor " + Math.round(ageMin / 60) + " Std." : "vor " + Math.round(ageMin / 1440) + " Tagen";
+  const stale = ageMin > 120;  // runs every 15-30 min; 2 h without an update means something is broken
+  stats.append(tile(stale ? "stale" : "", "Letzter Abruf", ageText,
+    stale ? "Länger keine Aktualisierung. Läuft der Abruf noch?" : fDateTime.format(DATA.generated)));
+
   // ---------- summary table, grouped ----------
   const rows = document.getElementById("rows");
   for (const g of DATA.groups) {
     const cards = DATA.cards.filter(c => c.group === g);
     if (!cards.length) continue;
-    if (DATA.groups.length > 1) { const tr = el("tr", { class: "grp" }); tr.append(el("td", { colspan: "4" }, g)); rows.append(tr); }
+    if (DATA.groups.length > 1) { const tr = el("tr", { class: "grp" }); tr.append(el("th", { colspan: "4", scope: "colgroup" }, g)); rows.append(tr); }
     for (const c of cards) {
       const tr = el("tr");
       const name = el("td", { class: "name" });
       name.append(el("a", { href: c.url, target: "_blank", rel: "noopener" }, c.label));
       if (c.shop) name.append(el("small", {}, c.shop));
-      const price = el("td", { class: "r num" + (c.current == null ? " none" : "") }, c.current != null ? fmtEur(c.current) : "kein Angebot");
+      const price = el("td", { class: "r" + (c.current == null ? " none" : " num") }, c.current != null ? fmtEur(c.current) : "kein Angebot");
       const dt = deltaText(c);
-      const delta = el("td", { class: "r" + (isHit(c) ? " hit" : dt ? " num" : " none") }, dt ? (isHit(c) ? "erreicht" : "+" + fmtWhole(c.current - c.target)) : "-");
+      const delta = el("td", { class: "r" + (isHit(c) ? " hit" : dt ? " num" : " none") },
+        dt ? (isHit(c) ? "erreicht" : "+" + fmtWhole(c.current - c.target)) : "-");
       tr.append(name, price, delta, el("td", { class: "r num hide-sm" }, fmtEur(c.min)));
       rows.append(tr);
     }
@@ -297,7 +345,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   // ---------- cards with charts ----------
   const charts = document.getElementById("charts");
   const plots = [];
-  let i = 0;
+  let i = 3;
   for (const g of DATA.groups) {
     const cards = DATA.cards.filter(c => c.group === g);
     if (!cards.length) continue;
@@ -334,7 +382,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
       return;
     }
     plot.className = "plot";
-    const W = plot.clientWidth || 320, H = 176, L = 50, R = 6, T = 8, B = 22;
+    const W = plot.clientWidth || 320, H = 180, L = 54, R = 6, T = 8, B = 22;
     let t0 = pts[0][0], t1 = Math.max(end, pts[pts.length - 1][0]);
     if (t1 - t0 < 3600e3) t0 = t1 - 3600e3;
     const vals = pts.map(p => p[1]).concat(c.target ? [c.target] : []);
@@ -360,23 +408,23 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
     let d = `M${x(pts[0][0])},${y(pts[0][1])}`;
     for (let k = 1; k < pts.length; k++) d += `H${x(pts[k][0])}V${y(pts[k][1])}`;
     d += `H${x(t1)}`;
-    svg.append(svgEl("path", { d: d + `V${H - B}H${x(pts[0][0])}Z`, fill: "var(--chart-fill)", stroke: "none" }));
+    svg.append(svgEl("path", { d: d + `V${H - B}H${x(pts[0][0])}Z`, fill: "var(--series-fill)", stroke: "none" }));
     let targetLabel = null;
     if (c.target) {
       const hit = isHit(c);
       svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(c.target), y2: y(c.target),
-        stroke: hit ? "var(--accent)" : "var(--muted)", "stroke-width": 1.25, "stroke-dasharray": "4 4" }));
+        stroke: hit ? "var(--good)" : "var(--muted)", "stroke-width": 1.25, "stroke-dasharray": "4 4" }));
       targetLabel = svgEl("text", { x: W - R, y: y(c.target) - 6, "text-anchor": "end", class: "tick",
         stroke: "var(--surface)", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round" });
-      if (hit) targetLabel.setAttribute("style", "fill: var(--accent)");
+      if (hit) targetLabel.setAttribute("style", "fill: var(--good)");
       targetLabel.textContent = "Ziel " + fmtEur(c.target);
     }
-    svg.append(svgEl("path", { d, fill: "none", stroke: "var(--chart)", "stroke-width": 1.75, "stroke-linejoin": "round" }));
+    svg.append(svgEl("path", { d, fill: "none", stroke: "var(--series)", "stroke-width": 2, "stroke-linejoin": "round" }));
     const lp = pts[pts.length - 1];
-    svg.append(svgEl("circle", { cx: x(lp[0]), cy: y(lp[1]), r: 3.5, fill: "var(--chart)", stroke: "var(--surface)", "stroke-width": 2 }));
+    svg.append(svgEl("circle", { cx: x(lp[0]), cy: y(lp[1]), r: 3.5, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2 }));
     if (targetLabel) svg.append(targetLabel);
     const cross = svgEl("line", { y1: T, y2: H - B, stroke: "var(--line-strong)", "stroke-width": 1, visibility: "hidden" });
-    const dot = svgEl("circle", { r: 4.5, fill: "var(--chart)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" });
+    const dot = svgEl("circle", { r: 4.5, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" });
     svg.append(cross, dot);
     const tip = el("div", { class: "tip", role: "status" });
     plot.append(svg, tip);
