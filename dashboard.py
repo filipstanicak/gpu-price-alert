@@ -170,14 +170,17 @@ main { padding-top: 28px; padding-bottom: 56px; }
 /* summary table (also the accessible fallback for the charts) */
 .panel { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
-caption { text-align: left; padding: 16px 18px 4px; font-weight: 600; font-size: 16px; }
+.summary { display: grid; gap: 12px; margin-top: 16px; }
+.summary .panel { margin-top: 0; }
+caption { text-align: left; padding: 14px 18px 2px; font-weight: 600; font-size: 16px; }
+caption span { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 6px; }
+col.c-name { width: auto; } col.c-num { width: 22%; }
 th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 10px 18px; }
 td { padding: 12px 18px; border-top: 1px solid var(--line); vertical-align: baseline; }
 th.r, td.r { text-align: right; white-space: nowrap; }
 td.name a { text-decoration: none; font-weight: 500; }
 td.name a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
 td.name small { display: block; color: var(--muted); font-size: 13px; }
-tr.grp th { border-top: 1px solid var(--line); padding: 14px 18px 4px; font-size: 13px; color: var(--muted); font-weight: 500; }
 tbody tr:not(.grp):hover td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
 .hit { color: var(--good); font-weight: 600; }
 .none { color: var(--muted); }
@@ -242,14 +245,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   <div id="alert" class="alert" role="alert" hidden></div>
   <section class="stats" id="stats" aria-label="Status"></section>
 
-  <section class="panel" aria-label="Übersicht">
-    <table>
-      <caption>Übersicht</caption>
-      <thead><tr><th scope="col">Produkt</th><th scope="col" class="r">Bestpreis</th><th scope="col" class="r">Zum Ziel</th>
-        <th scope="col" class="r hide-sm">Tiefstpreis</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </section>
+  <div id="summary" class="summary"></div>
 
   <div id="charts"></div>
 
@@ -322,12 +318,23 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
   stats.append(tile(stale ? "stale" : "", "Letzter Abruf", ageText,
     stale ? "Länger keine Aktualisierung. Läuft der Abruf noch?" : fDateTime.format(DATA.generated)));
 
-  // ---------- summary table, grouped ----------
-  const rows = document.getElementById("rows");
+  // ---------- summary: one table per category, same column widths so the numbers line up ----------
+  const summary = document.getElementById("summary");
   for (const g of DATA.groups) {
     const cards = DATA.cards.filter(c => c.group === g);
     if (!cards.length) continue;
-    if (DATA.groups.length > 1) { const tr = el("tr", { class: "grp" }); tr.append(el("th", { colspan: "4", scope: "colgroup" }, g)); rows.append(tr); }
+    const panel = el("section", { class: "panel" });
+    const table = el("table");
+    const cap = el("caption", {}, DATA.groups.length > 1 ? g : "Übersicht");
+    cap.append(el("span", {}, cards.length === 1 ? "1 Produkt" : cards.length + " Produkte"));
+    const cg = el("colgroup");
+    cg.append(el("col", { class: "c-name" }), el("col", { class: "c-num" }), el("col", { class: "c-num" }), el("col", { class: "c-num hide-sm" }));
+    const thead = el("thead"); const hr = el("tr");
+    hr.append(el("th", { scope: "col" }, "Produkt"), el("th", { scope: "col", class: "r" }, "Bestpreis"),
+              el("th", { scope: "col", class: "r" }, "Zum Ziel"), el("th", { scope: "col", class: "r hide-sm" }, "Tiefstpreis"));
+    thead.append(hr);
+    const rows = el("tbody");
+    table.append(cap, cg, thead, rows); panel.append(table); summary.append(panel);
     for (const c of cards) {
       const tr = el("tr");
       const name = el("td", { class: "name" });
