@@ -149,7 +149,8 @@ button:focus-visible, a:focus-visible, svg:focus-visible { outline: 2px solid va
 .range button:hover { color: var(--ink); }
 .range button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
 
-main { padding-top: 28px; padding-bottom: 56px; }
+/* .wrap resets padding, so main needs the more specific selector to keep its vertical space */
+main.wrap { padding-top: 24px; padding-bottom: 8px; }
 
 /* status tiles */
 .stats { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
@@ -210,7 +211,8 @@ h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 40px 0 
 .tip strong { display: block; font-size: 15px; font-weight: 600; }
 .tip span { color: var(--ink-2); }
 
-footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; max-width: 70ch; }
+footer { margin-top: 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align: center; line-height: 1.6; }
 
 @media (max-width: 760px) {
   .stats { grid-template-columns: 1fr 1fr; }
@@ -249,11 +251,11 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
 
   <div id="charts"></div>
 
-  <footer>
-    Günstigstes Angebot der erlaubten Shops, nur Produktpreis ohne Versand. Der Lieferstatus wird nicht
-    berücksichtigt, er steht in der Push-Nachricht. Quellen: Geizhals.de und Alternate, aktualisiert bei jedem Abruf.
-  </footer>
 </main>
+<footer>
+  <p>Günstigstes Angebot der erlaubten Shops, nur Produktpreis ohne Versand. Der Lieferstatus wird nicht
+  berücksichtigt, er steht in der Push-Nachricht. Quellen: Geizhals.de und Alternate, aktualisiert bei jedem Abruf.</p>
+</footer>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 (() => {
