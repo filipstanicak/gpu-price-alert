@@ -83,6 +83,53 @@ TEMPLATE = r"""<!doctype html>
 <meta name="description" content="Bestpreise und Preisverlauf der beobachteten Produkte">
 <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
+<script>
+/* Colour schemes, applied before first paint (no flash). The choice is a per-device convenience in localStorage.
+   Per scheme: series = price line, good = "target reached" only, warn = warnings only (red where the series is warm). */
+window.THEMES = (() => {
+  const mk = (name, mode, c) => ({ name, mode, c });
+  const t = (page, surface, raised, ink, ink2, muted, line, lineS, series, good, warn) => ({
+    page, surface, raised, ink, "ink-2": ink2, muted, line, "line-strong": lineS, series, good, warn });
+  return {
+    auto: { name: "Automatisch", mode: "auto" },
+    slate: mk("Schiefer und Blau", "dark", t("#0f172a", "#172033", "#1e293b", "#f8fafc", "#cbd5e1", "#94a3b8", "rgba(148,163,184,0.14)", "rgba(148,163,184,0.30)", "#60a5fa", "#22c55e", "#f59e0b")),
+    indigo: mk("Mitternacht und Indigo", "dark", t("#020617", "#0e1223", "#161b30", "#f1f5f9", "#c7ccd8", "#8b93a7", "rgba(139,147,167,0.15)", "rgba(139,147,167,0.32)", "#818cf8", "#34d399", "#f59e0b")),
+    amber: mk("Graphit und Bernstein", "dark", t("#121212", "#1c1c1c", "#252525", "#f5f5f4", "#d4d4d8", "#a1a1aa", "rgba(161,161,170,0.15)", "rgba(161,161,170,0.32)", "#fbbf24", "#4ade80", "#f87171")),
+    deepsea: mk("Tiefsee und Limette", "dark", t("#0b1a24", "#10242f", "#16303d", "#ecfeff", "#c3dde4", "#8fb3bf", "rgba(143,179,191,0.15)", "rgba(143,179,191,0.32)", "#38bdf8", "#a3e635", "#f59e0b")),
+    coral: mk("Kohle und Koralle", "dark", t("#141416", "#1d1d21", "#26262b", "#f4f4f5", "#d4d4d8", "#9f9fa8", "rgba(159,159,168,0.15)", "rgba(159,159,168,0.32)", "#fb7185", "#34d399", "#f59e0b")),
+    contrast: mk("Hoher Kontrast", "dark", t("#050505", "#0e0e0e", "#181818", "#fafafa", "#e5e5e5", "#c4c4c4", "rgba(255,255,255,0.28)", "rgba(255,255,255,0.55)", "#ffd60a", "#00e676", "#ff6b6b")),
+    ice: mk("Hell: Eis und Kobalt", "light", t("#eef2f7", "#fbfcfe", "#ffffff", "#0f172a", "#334155", "#64748b", "#e2e8f0", "#cbd5e1", "#1d4ed8", "#047857", "#b45309")),
+    mist: mk("Hell: Nebel und Rost", "light", t("#f2f4f5", "#fcfdfd", "#ffffff", "#14211f", "#3b4a4a", "#5f6f70", "#dfe5e6", "#c6d0d1", "#c2410c", "#15803d", "#b91c1c")),
+  };
+})();
+window.applyTheme = key => {
+  const th = THEMES[key] || THEMES.auto, r = document.documentElement;
+  const props = ["page", "surface", "raised", "ink", "ink-2", "muted", "line", "line-strong", "series", "good", "warn"];
+  const derived = ["bar", "series-fill", "good-soft", "warn-bg", "warn-line", "warn-ink", "ring"];
+  if (th.mode === "auto") {
+    for (const k of [...props, ...derived]) r.style.removeProperty("--" + k);
+    r.removeAttribute("data-theme"); r.style.colorScheme = "";
+  } else {
+    const c = th.c, light = th.mode === "light";
+    for (const k of props) r.style.setProperty("--" + k, c[k]);
+    const mix = (col, pct) => "color-mix(in srgb, " + col + " " + pct + "%, transparent)";
+    r.style.setProperty("--bar", mix(c.page, light ? 80 : 74));
+    r.style.setProperty("--series-fill", mix(c.series, light ? 9 : 13));
+    r.style.setProperty("--good-soft", mix(c.good, light ? 11 : 15));
+    r.style.setProperty("--warn-bg", mix(c.warn, light ? 9 : 11));
+    r.style.setProperty("--warn-line", mix(c.warn, 45));
+    r.style.setProperty("--warn-ink", "color-mix(in srgb, " + c.warn + " " + (light ? 70 : 55) + "%, " + c.ink + ")");
+    r.style.setProperty("--ring", c.ink);
+    r.setAttribute("data-theme", th.mode); r.style.colorScheme = th.mode;
+  }
+  const bg = th.mode === "auto" ? null : th.c.page;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
+    if (!m.dataset.orig) m.dataset.orig = m.getAttribute("content");
+    m.setAttribute("content", bg || m.dataset.orig);
+  });
+};
+(() => { let k = "auto"; try { k = localStorage.getItem("preisalarm-theme") || "auto"; } catch (e) {} applyTheme(k); })();
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.2.5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.2.5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.2.5/600.css">
@@ -230,16 +277,48 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
   .tile, .card { animation: rise .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 35ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 }
+
+/* colour scheme picker */
+.tools { display: flex; align-items: center; gap: 8px; }
+.pick { position: relative; }
+.pick > button { font: inherit; font-size: 14px; font-weight: 500; min-height: 42px; padding: 0 12px 0 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  transition: color .18s ease, border-color .18s ease; }
+.pick > button:hover { color: var(--ink); border-color: var(--line-strong); }
+.dots { display: inline-flex; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--surface); margin-left: -4px; }
+.dots i:first-child { margin-left: 0; box-shadow: 0 0 0 1px var(--line-strong); }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); width: 272px; padding: 6px; border-radius: 14px; z-index: 20;
+  background: var(--raised); border: 1px solid var(--line-strong); box-shadow: var(--shadow); }
+.menu[hidden] { display: none; }
+.menu button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.menu button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.menu button[aria-checked="true"] { background: color-mix(in srgb, var(--series) 14%, transparent); font-weight: 500; }
+.menu .sw { display: inline-flex; flex: none; border-radius: 6px; overflow: hidden; border: 1px solid var(--line-strong); }
+.menu .sw i { width: 12px; height: 22px; }
+.menu .sw.auto { width: 50px; height: 24px; background: linear-gradient(135deg, #eef2f7 50%, #0f172a 50%); }
+.menu .ck { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 400; }
+@media (max-width: 640px) { .pick .lbl { display: none; } .pick > button { padding: 0 11px; } .bar .wrap { gap: 8px; } .range button { padding: 0 10px; } }
 </style>
 </head>
 <body>
 <header class="bar">
   <div class="wrap">
     <span class="brand">Preisalarm</span>
-    <div class="range" role="group" aria-label="Zeitraum der Diagramme">
-      <button type="button" data-range="86400000">24 Std.</button>
-      <button type="button" data-range="604800000">7 Tage</button>
-      <button type="button" data-range="0" aria-pressed="true">Alles</button>
+    <div class="tools">
+      <div class="range" role="group" aria-label="Zeitraum der Diagramme">
+        <button type="button" data-range="86400000">24 Std.</button>
+        <button type="button" data-range="604800000">7 Tage</button>
+        <button type="button" data-range="0" aria-pressed="true">Alles</button>
+      </div>
+      <div class="pick">
+        <button type="button" id="pickBtn" aria-haspopup="true" aria-expanded="false" aria-controls="pickMenu" aria-label="Farbschema wählen">
+          <span class="dots" aria-hidden="true"><i style="background: var(--page)"></i><i style="background: var(--series)"></i><i style="background: var(--good)"></i></span>
+          <span class="lbl">Farben</span>
+        </button>
+        <div class="menu" id="pickMenu" role="radiogroup" aria-label="Farbschema" hidden></div>
+      </div>
     </div>
   </div>
 </header>
@@ -463,6 +542,41 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
       if (e.key === "ArrowRight") { show(idx + 1); e.preventDefault(); }
     });
   }
+
+
+  // ---------- colour scheme picker ----------
+  const pickBtn = document.getElementById("pickBtn"), menu = document.getElementById("pickMenu");
+  let current = "auto"; try { current = localStorage.getItem("preisalarm-theme") || "auto"; } catch (e) {}
+  if (!THEMES[current]) current = "auto";
+  const buildMenu = () => {
+    menu.replaceChildren();
+    for (const [key, th] of Object.entries(THEMES)) {
+      const b = el("button", { type: "button", role: "radio", "aria-checked": String(key === current) });
+      const sw = el("span", { class: "sw" + (th.mode === "auto" ? " auto" : ""), "aria-hidden": "true" });
+      if (th.mode !== "auto") for (const k of ["page", "surface", "series", "good"]) sw.append(el("i", { style: "background:" + th.c[k] }));
+      b.append(sw, el("span", {}, th.name));
+      if (key === current) b.append(el("span", { class: "ck" }, "aktiv"));
+      b.addEventListener("click", () => {
+        current = key; applyTheme(key);
+        try { key === "auto" ? localStorage.removeItem("preisalarm-theme") : localStorage.setItem("preisalarm-theme", key); } catch (e) {}
+        buildMenu(); menu.querySelector('[aria-checked="true"]').focus();
+      });
+      menu.append(b);
+    }
+  };
+  const openMenu = v => { menu.hidden = !v; pickBtn.setAttribute("aria-expanded", String(v));
+    if (v) { buildMenu(); menu.querySelector('[aria-checked="true"]').focus(); } };
+  pickBtn.addEventListener("click", () => openMenu(menu.hidden));
+  document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest(".pick")) openMenu(false); });
+  document.addEventListener("keydown", e => {
+    if (menu.hidden) return;
+    if (e.key === "Escape") { openMenu(false); pickBtn.focus(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const items = [...menu.querySelectorAll("button")], k = items.indexOf(document.activeElement);
+      items[(k + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus(); e.preventDefault();
+    }
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (current === "auto") applyTheme("auto"); });
 
   const drawAll = () => plots.forEach(draw);
   document.querySelectorAll(".range button").forEach(b => b.addEventListener("click", () => {
