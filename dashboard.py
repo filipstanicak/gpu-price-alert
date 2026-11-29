@@ -248,15 +248,90 @@ h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 40px 0 
 .card .now { font-size: 24px; font-weight: 600; text-align: right; line-height: 1.15; }
 .card .delta { font-size: 13px; color: var(--ink-2); text-align: right; margin-top: 4px; }
 .card .delta.hit { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--good-soft); }
+.card { cursor: pointer; }
 .plot { position: relative; height: 180px; margin-top: 14px; }
 .plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.empty { height: 180px; margin: 14px 0 8px; display: grid; place-items: center; text-align: center; padding: 0 24px;
+.plot.empty { margin-bottom: 8px; display: grid; place-items: center; text-align: center; padding: 0 24px;
   color: var(--muted); font-size: 14px; border-radius: 10px; border: 1px dashed var(--line-strong); }
 .tick { fill: var(--muted); font-size: 11px; font-family: "Fira Code Variable", ui-monospace, monospace; }
 .tip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid var(--line-strong);
   border-radius: 10px; padding: 8px 11px; font-size: 13px; box-shadow: var(--shadow); white-space: nowrap; display: none; z-index: 1; }
 .tip strong { display: block; font-size: 15px; font-weight: 600; }
-.tip span { color: var(--ink-2); }
+.tip span { display: block; color: var(--ink-2); }
+.tip span.hit { color: var(--good); }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding-top: 4px;
+  border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.more { font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-2); background: none; border: 0; min-height: 40px;
+  padding: 0 2px 0 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.card:hover .more, .more:hover { color: var(--ink); }
+.ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* detail view */
+html:has(dialog[open]) { overflow: hidden; }
+dialog.dlg { width: min(1100px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); color: var(--ink);
+  box-shadow: 0 30px 80px -24px rgba(0,0,0,0.6); overflow: auto; overscroll-behavior: contain; }
+dialog.dlg::backdrop { background: rgba(2,6,23,0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.dlg-in { padding: 0 24px 24px; }
+.dlg-head { position: sticky; top: 0; z-index: 3; background: var(--surface); display: grid; grid-template-columns: 1fr auto auto;
+  grid-template-areas: "title price nav"; gap: 8px 24px; align-items: center; padding: 18px 0 16px; border-bottom: 1px solid var(--line); }
+.dlg-title { grid-area: title; min-width: 0; }
+.eyebrow { margin: 0; font-size: 13px; color: var(--muted); }
+.dlg-head h2 { margin: 2px 0 0; font-size: 22px; line-height: 1.25; }
+.dlg-sub { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); }
+.dlg-price { grid-area: price; text-align: right; }
+.dlg-price .now { font-size: 28px; font-weight: 600; line-height: 1.15; }
+.dlg-price .delta { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+.dlg-price .delta.hit { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-weight: 500; }
+.dlg-nav { grid-area: nav; display: flex; gap: 6px; }
+.icon-btn { width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--raised); color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; transition: border-color .18s ease; }
+.icon-btn:hover { border-color: var(--line-strong); }
+.dlg-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; margin: 18px 0 4px; }
+.dlg-tools .range { overflow-x: auto; max-width: 100%; }
+.range button.reset { display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, var(--series) 16%, transparent); color: var(--ink); }
+.range button.reset .ico { width: 15px; height: 15px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px; text-decoration: none;
+  font-size: 14px; font-weight: 500; background: var(--ink); color: var(--page); }
+.btn-link .ico { width: 16px; height: 16px; }
+.plot.big { height: clamp(260px, 48vh, 460px); margin-top: 12px; }
+.plot.big svg { touch-action: pan-y; cursor: crosshair; }
+.plot.big .tick { font-size: 12px; }
+.hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+@media (hover: none) { .hint { display: none; } }
+.sec { font-size: 15px; font-weight: 600; margin: 24px 0 10px; }
+.sec span { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (min-width: 1000px) { .mini { grid-template-columns: repeat(6, 1fr); } }
+.mini > div { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.mini .k { font-size: 13px; color: var(--muted); }
+.mini .v { font-size: 19px; font-weight: 600; margin-top: 2px; }
+.mini .s { font-size: 13px; color: var(--ink-2); margin-top: 2px; overflow-wrap: anywhere; }
+.dlg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; align-items: start; }
+.sub-panel { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.sub-panel caption { padding: 12px 14px 2px; font-size: 15px; }
+.sub-panel th, .sub-panel td { padding: 9px 14px; }
+.sub-panel table { font-size: 14px; }
+.meter { display: inline-block; width: 56px; height: 6px; border-radius: 999px; background: var(--line); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--series); border-radius: 999px; }
+.dn { color: var(--ink); } .up { color: var(--muted); } .nw { white-space: nowrap; }
+@media (max-width: 760px) { .dlg-cols { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  dialog.dlg { width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .dlg-in { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+  .dlg-head { grid-template-columns: 1fr auto; grid-template-areas: "title nav" "price price"; padding-top: 12px; }
+  .dlg-price { text-align: left; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .dlg-head h2 { font-size: 19px; }
+  .dlg-nav { gap: 4px; }
+  .mini { grid-template-columns: 1fr 1fr; }
+  .meter { width: 32px; margin-right: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.dlg[open] { animation: pop .22s cubic-bezier(.2,.8,.2,1); }
+  dialog.dlg[open]::backdrop { animation: fade .22s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+  @keyframes fade { from { opacity: 0; } }
+}
 
 footer { margin-top: 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align: center; line-height: 1.6; }
@@ -335,6 +410,31 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
   <p>Günstigstes Angebot der erlaubten Shops, nur Produktpreis ohne Versand. Der Lieferstatus wird nicht
   berücksichtigt, er steht in der Push-Nachricht. Quellen: Geizhals.de und Alternate, aktualisiert bei jedem Abruf.</p>
 </footer>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-in">
+    <header class="dlg-head">
+      <div class="dlg-title"><p class="eyebrow" id="dlgGroup"></p><h2 id="dlgTitle"></h2><p class="dlg-sub" id="dlgSub"></p></div>
+      <div class="dlg-price" id="dlgPrice"></div>
+      <div class="dlg-nav">
+        <button type="button" class="icon-btn" id="dlgPrev" aria-label="Vorheriges Produkt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="icon-btn" id="dlgNext" aria-label="Nächstes Produkt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="icon-btn" id="dlgClose" aria-label="Schließen" autofocus><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </header>
+    <div class="dlg-tools">
+      <div class="range" id="dlgRange" role="group" aria-label="Zeitraum"></div>
+      <a class="btn-link" id="dlgLink" target="_blank" rel="noopener">Zum Angebot <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    </div>
+    <div class="plot big" id="dlgPlot"></div>
+    <p class="hint">Mit der Maus einen Bereich ziehen, um hineinzuzoomen, Doppelklick zeigt wieder alles. Pfeiltasten wechseln das Produkt, Esc schließt.</p>
+    <h3 class="sec" id="dlgStatsTitle"></h3>
+    <div class="mini" id="dlgStats"></div>
+    <div class="dlg-cols">
+      <section class="sub-panel"><table id="dlgShops"></table></section>
+      <section class="sub-panel"><table id="dlgChanges"></table></section>
+    </div>
+  </div>
+</dialog>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 (() => {
@@ -432,7 +532,7 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
 
   // ---------- cards with charts ----------
   const charts = document.getElementById("charts");
-  const plots = [];
+  const plots = [], order = [];
   let i = 3;
   for (const g of DATA.groups) {
     const cards = DATA.cards.filter(c => c.group === g);
@@ -451,8 +551,14 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
       else if (c.target) right.append(el("div", { class: "delta" }, "Ziel " + fmtEur(c.target)));
       head.append(left, right);
       const plot = el("div", { class: "plot" });
-      card.append(head, plot); grid.append(card);
-      plots.push({ c, plot });
+      const foot = el("div", { class: "card-foot" });
+      foot.append(el("span", {}, (c.min != null ? "Tiefst " + fmtEur(c.min) : "") + (c.median != null ? " · Median 7 T " + fmtWhole(c.median) : "")));
+      const more = el("button", { type: "button", class: "more", "aria-label": "Großer Verlauf: " + c.label });
+      more.innerHTML = 'Details <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+      foot.append(more);
+      card.append(head, plot, foot); grid.append(card);
+      card.addEventListener("click", e => { if (!e.target.closest("a")) openCard(c.id, "push"); });
+      plots.push({ c, plot }); order.push(c);
     }
   }
 
@@ -460,89 +566,308 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
   const niceStep = span => { const raw = span / 4, p = 10 ** Math.floor(Math.log10(raw)), n = raw / p;
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; };
 
-  function draw({ c, plot }) {
-    plot.replaceChildren();
-    const end = DATA.generated;
-    const pts = c.points.filter(p => !range || p[0] >= end - range);
-    if (!pts.length) {
-      plot.className = "empty";
-      plot.textContent = c.points.length ? "Keine Preise in diesem Zeitraum" : "Noch kein Preisverlauf. Er beginnt mit dem ersten passenden Angebot.";
-      return;
+  // ---------- chart engine (cards and detail view) ----------
+  // A price holds from one observation until the next; the last one until the page was built.
+  const fWeekDay = new Intl.DateTimeFormat("de-DE", { timeZone: TZ, weekday: "short", day: "2-digit", month: "2-digit" });
+  const fPct = new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 0 });
+  const eurDiff = d => fmtEur(Math.abs(Math.round(d * 100) / 100));
+  const dur = ms => ms < 3600e3 ? Math.max(1, Math.round(ms / 60e3)) + " Min." : ms < 48 * 3600e3 ? Math.round(ms / 3600e3) + " Std." : Math.round(ms / 864e5) + " Tage";
+  const period = s => s.open ? "seit " + fDateTime.format(s.from)
+    : fDateTime.format(s.from) + " bis " + (fDay.format(s.from) === fDay.format(s.to) ? fTime.format(s.to) : fDateTime.format(s.to));
+
+  function series(c, from, to) {
+    const last = c.points.length ? c.points[c.points.length - 1][0] : 0;
+    const end = to != null ? to : Math.max(DATA.generated, last);
+    let prev = null; const pts = [];
+    for (const p of c.points) {
+      if (from != null && p[0] < from) { prev = p; continue; }
+      if (p[0] > end) break;
+      pts.push(p);
     }
-    plot.className = "plot";
-    const W = plot.clientWidth || 320, H = 180, L = 54, R = 6, T = 8, B = 22;
-    let t0 = pts[0][0], t1 = Math.max(end, pts[pts.length - 1][0]);
+    if (prev) pts.unshift([from, prev[1], prev[2]]);  // price that was valid when the range starts
+    if (!pts.length) return null;
+    const segs = [];
+    for (const p of pts) {
+      const l = segs[segs.length - 1];
+      if (l && l.price === p[1] && l.shop === p[2]) continue;
+      if (l) l.to = p[0];
+      segs.push({ from: p[0], to: end, price: p[1], shop: p[2] });
+    }
+    segs[segs.length - 1].open = to == null;
+    return { segs, t0: pts[0][0], t1: end };
+  }
+
+  function rangeStats(S, target) {
+    let lo = S.segs[0], hi = S.segs[0], area = 0, under = 0, changes = 0;
+    const shops = new Map();
+    S.segs.forEach((s, k) => {
+      const d = s.to - s.from;
+      if (s.price < lo.price) lo = s;
+      if (s.price > hi.price) hi = s;
+      if (k && s.price !== S.segs[k - 1].price) changes++;
+      area += s.price * d;
+      if (target && s.price <= target) under += d;
+      const e = shops.get(s.shop) || { shop: s.shop, time: 0, min: Infinity };
+      e.time += d; e.min = Math.min(e.min, s.price); shops.set(s.shop, e);
+    });
+    const span = S.t1 - S.t0;
+    const first = S.segs[0].price, last = S.segs[S.segs.length - 1].price;
+    return { lo, hi, first, last, changes, span,
+      avg: span > 0 ? area / span : last, under: span > 0 ? under / span : (target && last <= target ? 1 : 0),
+      shops: [...shops.values()].map(e => ({ ...e, share: span > 0 ? e.time / span : 1 })).sort((a, b) => b.share - a.share) };
+  }
+
+  function chart(host, c, o) {
+    host.replaceChildren(); host.classList.remove("empty");
+    const S = series(c, o.from, o.to);
+    if (!S) {
+      host.classList.add("empty");
+      host.textContent = c.points.length ? "Keine Preise in diesem Zeitraum" : "Noch kein Preisverlauf. Er beginnt mit dem ersten passenden Angebot.";
+      return null;
+    }
+    const big = !!o.big, W = host.clientWidth || 320, H = host.clientHeight || 180;
+    const L = big ? 66 : 54, R = big ? 14 : 6, T = big ? 14 : 8, B = big ? 28 : 22;
+    const t1 = S.t1; let t0 = S.t0;
     if (t1 - t0 < 3600e3) t0 = t1 - 3600e3;
-    const vals = pts.map(p => p[1]).concat(c.target ? [c.target] : []);
+    const vals = S.segs.map(s => s.price).concat(c.target ? [c.target] : []);
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const pad = Math.max(10, (hi - lo) * 0.08); lo -= pad; hi += pad;
     const step = niceStep(hi - lo); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
-    const x = t => L + (t - t0) / (t1 - t0) * (W - L - R);
+    const x = t => L + (Math.max(t0, Math.min(t1, t)) - t0) / (t1 - t0) * (W - L - R);
     const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const tAt = px => t0 + (Math.max(L, Math.min(W - R, px)) - L) / (W - L - R) * (t1 - t0);
+    const lastSeg = S.segs[S.segs.length - 1];
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0",
-      "aria-label": `Preisverlauf ${c.label}: zuletzt ${fmtEur(pts[pts.length - 1][1])}. Pfeiltasten zeigen einzelne Preise.` });
+      "aria-label": `Preisverlauf ${c.label}: zuletzt ${fmtEur(lastSeg.price)}. Pfeiltasten zeigen einzelne Preise`
+        + (o.onOpen ? ", Enter öffnet die große Ansicht." : ".") });
     for (let v = lo; v <= hi + 1e-6; v += step) {
       svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": 1 }));
-      const t = svgEl("text", { x: L - 8, y: y(v) + 3.5, "text-anchor": "end", class: "tick" });
+      const t = svgEl("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "tick" });
       t.textContent = fmtEur(v); svg.append(t);
     }
-    const span = t1 - t0, n = Math.max(2, Math.min(5, Math.floor((W - L - R) / 80)));
+    const span = t1 - t0, fx = span <= 36 * 3600e3 ? fTime : big && span <= 4.5 * 864e5 ? fWeekDay : fDay;
+    const n = Math.max(2, Math.min(big ? 8 : 5, Math.floor((W - L - R) / (fx === fWeekDay ? 140 : big ? 110 : 80))));
     for (let k = 0; k <= n; k++) {
       const tt = t0 + span * k / n;
-      const t = svgEl("text", { x: x(tt), y: H - 4, "text-anchor": k === 0 ? "start" : k === n ? "end" : "middle", class: "tick" });
-      t.textContent = span <= 36 * 3600e3 ? fTime.format(tt) : fDay.format(tt); svg.append(t);
+      if (big && k > 0 && k < n) svg.append(svgEl("line", { x1: x(tt), x2: x(tt), y1: T, y2: H - B, stroke: "var(--line)", "stroke-width": 1 }));
+      const t = svgEl("text", { x: x(tt), y: H - 6, "text-anchor": k === 0 ? "start" : k === n ? "end" : "middle", class: "tick" });
+      t.textContent = fx.format(tt); svg.append(t);
     }
-    // step line: a price holds until the next observation, the last one until now
-    let d = `M${x(pts[0][0])},${y(pts[0][1])}`;
-    for (let k = 1; k < pts.length; k++) d += `H${x(pts[k][0])}V${y(pts[k][1])}`;
+    // step line
+    let d = `M${x(S.segs[0].from)},${y(S.segs[0].price)}`;
+    for (let k = 1; k < S.segs.length; k++) d += `H${x(S.segs[k].from)}V${y(S.segs[k].price)}`;
     d += `H${x(t1)}`;
-    svg.append(svgEl("path", { d: d + `V${H - B}H${x(pts[0][0])}Z`, fill: "var(--series-fill)", stroke: "none" }));
-    let targetLabel = null;
+    svg.append(svgEl("path", { d: d + `V${H - B}H${x(S.segs[0].from)}Z`, fill: "var(--series-fill)", stroke: "none" }));
+    const labels = [];
+    const label = (tx, ty, text, anchor, color) => {
+      const t = svgEl("text", { x: tx, y: ty, "text-anchor": anchor, class: "tick", stroke: "var(--surface)", "stroke-width": 4,
+        "paint-order": "stroke", "stroke-linejoin": "round" });
+      if (color) t.setAttribute("style", "fill: " + color);
+      t.textContent = text; labels.push(t);
+    };
     if (c.target) {
       const hit = isHit(c);
       svg.append(svgEl("line", { x1: L, x2: W - R, y1: y(c.target), y2: y(c.target),
         stroke: hit ? "var(--good)" : "var(--muted)", "stroke-width": 1.25, "stroke-dasharray": "4 4" }));
-      targetLabel = svgEl("text", { x: W - R, y: y(c.target) - 6, "text-anchor": "end", class: "tick",
-        stroke: "var(--surface)", "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round" });
-      if (hit) targetLabel.setAttribute("style", "fill: var(--good)");
-      targetLabel.textContent = "Ziel " + fmtEur(c.target);
+      label(W - R, y(c.target) - 6, "Ziel " + fmtEur(c.target), "end", hit ? "var(--good)" : null);
     }
-    svg.append(svgEl("path", { d, fill: "none", stroke: "var(--series)", "stroke-width": 2, "stroke-linejoin": "round" }));
-    const lp = pts[pts.length - 1];
-    svg.append(svgEl("circle", { cx: x(lp[0]), cy: y(lp[1]), r: 3.5, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2 }));
-    if (targetLabel) svg.append(targetLabel);
+    svg.append(svgEl("path", { d, fill: "none", stroke: "var(--series)", "stroke-width": big ? 2.25 : 2, "stroke-linejoin": "round" }));
+    const hl = big ? svgEl("path", { fill: "none", stroke: "var(--series)", "stroke-width": 5, "stroke-linecap": "round", visibility: "hidden" }) : null;
+    if (hl) svg.append(hl);
+    svg.append(svgEl("circle", { cx: x(t1), cy: y(lastSeg.price), r: 3.5, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2 }));
+    if (big) {
+      // mark the lowest price of the range (first time it occurred)
+      const st = rangeStats(S, c.target), m = st.lo, mx = (x(m.from) + x(m.to)) / 2;
+      if (S.segs.length > 1 && st.lo.price < st.hi.price) {
+        svg.append(svgEl("circle", { cx: mx, cy: y(m.price), r: 4.5, fill: "var(--surface)", stroke: "var(--series)", "stroke-width": 2 }));
+        // below the point unless that hits the bottom axis or the target label; then above
+        const yb = y(m.price) + 19, ya = y(m.price) - 10, yt = c.target ? y(c.target) : -99;
+        const ly = yb < H - B && Math.abs(yb - yt) > 14 && Math.abs(yb - (yt - 6)) > 14 ? yb : ya;
+        label(Math.max(L + 40, Math.min(W - R - 40, mx)), ly, "Tiefst " + fmtEur(m.price), "middle");
+      }
+    }
+    labels.forEach(t => svg.append(t));
     const cross = svgEl("line", { y1: T, y2: H - B, stroke: "var(--line-strong)", "stroke-width": 1, visibility: "hidden" });
+    const hcross = big ? svgEl("line", { x1: L, x2: W - R, stroke: "var(--line-strong)", "stroke-width": 1, "stroke-dasharray": "2 3", visibility: "hidden" }) : null;
     const dot = svgEl("circle", { r: 4.5, fill: "var(--series)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" });
-    svg.append(cross, dot);
+    const brush = svgEl("rect", { y: T, height: H - T - B, fill: "var(--series)", "fill-opacity": 0.14, stroke: "var(--series)", "stroke-opacity": 0.5, visibility: "hidden" });
+    const hov = [cross, dot, hl, hcross].filter(Boolean);
+    svg.append(...[cross, hcross, dot, brush].filter(Boolean));
     const tip = el("div", { class: "tip", role: "status" });
-    plot.append(svg, tip);
-    let idx = pts.length - 1;
-    const show = k => {
-      idx = Math.max(0, Math.min(pts.length - 1, k)); const p = pts[idx];
-      cross.setAttribute("x1", x(p[0])); cross.setAttribute("x2", x(p[0])); cross.setAttribute("visibility", "visible");
-      dot.setAttribute("cx", x(p[0])); dot.setAttribute("cy", y(p[1])); dot.setAttribute("visibility", "visible");
-      tip.replaceChildren(el("strong", { class: "num" }, fmtEur(p[1])), el("span", {}, p[2] + ", " + fDateTime.format(p[0])));
-      tip.style.display = "block";
-      const tx = x(p[0]), tw = tip.offsetWidth;
-      tip.style.left = Math.max(0, Math.min(W - tw, tx - tw / 2)) + "px";
-      tip.style.top = Math.max(-8, y(p[1]) - tip.offsetHeight - 12) + "px";
+    host.append(svg, tip);
+
+    const segAt = t => { let a = 0, b = S.segs.length - 1;
+      while (a < b) { const m = (a + b + 1) >> 1; if (S.segs[m].from <= t) a = m; else b = m - 1; } return a; };
+    let idx = S.segs.length - 1, drag = null;
+    const show = (k, px) => {
+      idx = Math.max(0, Math.min(S.segs.length - 1, k)); const s = S.segs[idx];
+      const a = x(s.from), b = x(s.to), cx = px != null ? px : (a + b) / 2, cy = y(s.price);
+      cross.setAttribute("x1", cx); cross.setAttribute("x2", cx);
+      dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+      if (hl) hl.setAttribute("d", `M${a},${cy}H${b}`);
+      if (hcross) { hcross.setAttribute("y1", cy); hcross.setAttribute("y2", cy); }
+      hov.forEach(e => e.setAttribute("visibility", "visible"));
+      const lines = [el("strong", { class: "num" }, fmtEur(s.price)), el("span", {}, s.shop), el("span", {}, period(s))];
+      if (big && c.target) {
+        const dd = s.price - c.target;
+        lines.push(el("span", { class: dd <= 0 ? "hit" : "" }, dd <= 0 ? "Ziel erreicht" : fmtWhole(dd) + " über Ziel"));
+      }
+      tip.replaceChildren(...lines); tip.style.display = "block";
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = Math.max(0, Math.min(W - tw, cx - tw / 2)) + "px";
+      tip.style.top = (cy - th - 14 < -8 ? cy + 16 : cy - th - 14) + "px";
     };
-    const hide = () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
+    const hide = () => { tip.style.display = "none"; hov.forEach(e => e.setAttribute("visibility", "hidden")); };
+    const pxOf = e => { const r = svg.getBoundingClientRect(); return (e.clientX - r.left) * W / r.width; };
+    const clampX = px => Math.max(L, Math.min(W - R, px));
     svg.addEventListener("pointermove", e => {
-      const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
-      let best = 0, bd = Infinity;
-      pts.forEach((p, k) => { const dd = Math.abs(x(p[0]) - px); if (dd < bd) { bd = dd; best = k; } });
-      show(best);
+      const px = pxOf(e);
+      if (drag != null) {
+        const a = clampX(Math.min(drag, px)), b = clampX(Math.max(drag, px));
+        brush.setAttribute("x", a); brush.setAttribute("width", b - a); brush.setAttribute("visibility", "visible");
+      }
+      show(segAt(tAt(px)), clampX(px));
     });
-    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("pointerdown", e => {
+      const px = pxOf(e);
+      show(segAt(tAt(px)), clampX(px));
+      if (big && o.onZoom && e.pointerType === "mouse" && e.button === 0) { drag = px; svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+    });
+    svg.addEventListener("pointerup", e => {
+      if (drag == null) return;
+      const px = pxOf(e), a = clampX(Math.min(drag, px)), b = clampX(Math.max(drag, px));
+      drag = null; brush.setAttribute("visibility", "hidden");
+      if (b - a > 12) { const ta = tAt(a), tb = tAt(b); if (tb - ta >= 30 * 60e3) o.onZoom(ta, tb); }
+    });
+    if (big && o.onZoom) svg.addEventListener("dblclick", () => o.onZoom(null));
+    svg.addEventListener("pointerleave", () => { if (drag == null) hide(); });
     svg.addEventListener("focus", () => show(idx));
     svg.addEventListener("blur", hide);
     svg.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft") { show(idx - 1); e.preventDefault(); }
-      if (e.key === "ArrowRight") { show(idx + 1); e.preventDefault(); }
+      const keys = { ArrowLeft: idx - 1, ArrowRight: idx + 1, Home: 0, End: S.segs.length - 1 };
+      if (e.key in keys) { show(keys[e.key]); e.preventDefault(); e.stopPropagation(); }
+      else if (e.key === "Enter" && o.onOpen) { o.onOpen(); e.preventDefault(); }
     });
+    return S;
   }
 
+  const drawCard = ({ c, plot }) => chart(plot, c, { from: range ? DATA.generated - range : null, onOpen: () => openCard(c.id, "push") });
+
+  // ---------- detail view ----------
+  const $ = id => document.getElementById(id);
+  const dlg = $("dlg"), dPlot = $("dlgPlot");
+  const RANGES = [["24 Std.", 864e5], ["3 Tage", 3 * 864e5], ["7 Tage", 7 * 864e5], ["30 Tage", 30 * 864e5], ["Alles", 0]];
+  let cur = null, dRange = 0, zoom = null, pushed = false, fromPop = false, lastFocus = null;
+
+  function drawDetail() {
+    if (!dlg.open || !cur) return null;
+    const from = zoom ? zoom[0] : dRange ? DATA.generated - dRange : null;
+    return chart(dPlot, cur, { big: true, from, to: zoom ? zoom[1] : null,
+      onZoom: (a, b) => { zoom = a == null ? null : [a, b]; fill(); } });
+  }
+
+  function fill() {
+    const c = cur;
+    $("dlgGroup").textContent = c.group;
+    $("dlgTitle").textContent = c.label;
+    $("dlgSub").textContent = c.current != null ? "Günstigster Shop: " + c.shop : "Gerade kein Angebot";
+    const pr = $("dlgPrice"); pr.replaceChildren(el("div", { class: "now num" }, c.current != null ? fmtEur(c.current) : "-"));
+    const dt = deltaText(c);
+    if (dt) pr.append(el("div", { class: "delta" + (isHit(c) ? " hit" : "") }, dt + (isHit(c) ? "" : " (Ziel " + fmtEur(c.target) + ")")));
+    else if (c.target) pr.append(el("div", { class: "delta" }, "Ziel " + fmtEur(c.target)));
+    $("dlgLink").href = c.url;
+
+    const rg = $("dlgRange"); rg.replaceChildren();
+    for (const [name, ms] of RANGES) {
+      const b = el("button", { type: "button", "aria-pressed": String(!zoom && ms === dRange) }, name);
+      b.addEventListener("click", () => { dRange = ms; zoom = null; fill(); });
+      rg.append(b);
+    }
+    if (zoom) {
+      const b = el("button", { type: "button", class: "reset", "aria-pressed": "true", "aria-label": "Auswahl zurücksetzen" });
+      b.innerHTML = 'Auswahl <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      b.addEventListener("click", () => { zoom = null; fill(); });
+      rg.append(b);
+    }
+
+    const S = drawDetail();
+    const head = $("dlgStatsTitle"), mini = $("dlgStats"), shops = $("dlgShops"), changes = $("dlgChanges");
+    mini.replaceChildren(); shops.replaceChildren(); changes.replaceChildren();
+    if (!S) { head.textContent = ""; return; }
+    const rname = zoom ? fDateTime.format(zoom[0]) + " bis " + fDateTime.format(zoom[1])
+      : (RANGES.find(r => r[1] === dRange) || ["Alles"])[0];
+    head.textContent = "Im Zeitraum"; head.append(el("span", {}, rname));
+    const st = rangeStats(S, c.target);
+    const m = (k, v, s) => { const d = el("div"); d.append(el("div", { class: "k" }, k), el("div", { class: "v num" }, v)); if (s) d.append(el("div", { class: "s" }, s)); return d; };
+    const diff = st.last - st.first;
+    mini.append(
+      m("Tiefst", fmtEur(st.lo.price), fDateTime.format(st.lo.from) + ", " + st.lo.shop),
+      m("Höchst", fmtEur(st.hi.price), fDateTime.format(st.hi.from)),
+      m("Durchschnitt", fmtEur(Math.round(st.avg)), "gewichtet nach Dauer"),
+      m("Veränderung", (diff > 0 ? "+" : diff < 0 ? "−" : "±") + eurDiff(diff),
+        diff ? (diff < 0 ? "billiger" : "teurer") + " als zu Beginn (" + fPct.format(Math.abs(diff) / st.first) + ")" : "gleich wie zu Beginn"));
+    if (c.target) mini.append(m("Unter Ziel", fPct.format(st.under), st.under ? "der Zeit am oder unter " + fmtEur(c.target) : "Ziel " + fmtEur(c.target) + " nie erreicht"));
+    mini.append(m("Preiswechsel", String(st.changes), st.changes ? "im Schnitt alle " + dur(st.span / st.changes) : "Preis blieb gleich"));
+
+    // which shop was cheapest, and for how long
+    const cap1 = el("caption", {}, "Günstigster Shop"); cap1.append(el("span", {}, "Anteil der Zeit"));
+    const h1 = el("tr"); h1.append(el("th", { scope: "col" }, "Shop"), el("th", { scope: "col" }, "Anteil"), el("th", { scope: "col", class: "r" }, "Bestpreis"));
+    const b1 = el("tbody");
+    for (const s of st.shops) {
+      const tr = el("tr"), share = el("td", { class: "num nw" }), meter = el("span", { class: "meter", "aria-hidden": "true" });
+      meter.append(el("i", { style: "width:" + Math.max(4, Math.round(s.share * 100)) + "%" }));
+      share.append(meter, fPct.format(s.share));
+      tr.append(el("td", {}, s.shop), share, el("td", { class: "r num" }, fmtEur(s.min)));
+      b1.append(tr);
+    }
+    const th1 = el("thead"); th1.append(h1); shops.append(cap1, th1, b1);
+
+    // latest price changes, newest first
+    const cap2 = el("caption", {}, "Letzte Preiswechsel"); cap2.append(el("span", {}, S.segs.length > 12 ? "die neuesten 12" : ""));
+    const h2 = el("tr"); h2.append(el("th", { scope: "col" }, "Zeit"), el("th", { scope: "col", class: "r" }, "Preis"),
+      el("th", { scope: "col", class: "r" }, "Änderung"), el("th", { scope: "col", class: "hide-sm" }, "Shop"));
+    const b2 = el("tbody");
+    const list = S.segs.map((s, k) => ({ s, prev: S.segs[k - 1] })).slice(-12).reverse();
+    for (const { s, prev } of list) {
+      const tr = el("tr"), dd = prev ? s.price - prev.price : null;
+      tr.append(el("td", {}, prev ? fDateTime.format(s.from) : "Beginn"), el("td", { class: "r num" }, fmtEur(s.price)),
+        el("td", { class: "r num " + (dd < 0 ? "dn" : "up") }, dd == null ? "-" : dd === 0 ? "Shopwechsel" : (dd < 0 ? "↓ " : "↑ ") + eurDiff(dd)),
+        el("td", { class: "hide-sm" }, s.shop));
+      b2.append(tr);
+    }
+    const th2 = el("thead"); th2.append(h2); changes.append(cap2, th2, b2);
+  }
+
+  function openCard(id, mode) {
+    const c = order.find(o => o.id === id); if (!c) return;
+    if (c !== cur) zoom = null;
+    cur = c;
+    if (mode === "push") { history.pushState({ dlg: id }, "", "#" + id); pushed = true; }
+    else if (mode === "replace") history.replaceState(history.state, "", "#" + id);
+    if (!dlg.open) { lastFocus = document.activeElement; dlg.showModal(); }
+    fill();
+  }
+  const stepCard = d => { const k = order.indexOf(cur); openCard(order[(k + d + order.length) % order.length].id, "replace"); };
+  $("dlgPrev").addEventListener("click", () => stepCard(-1));
+  $("dlgNext").addEventListener("click", () => stepCard(1));
+  $("dlgClose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });  // backdrop
+  dlg.addEventListener("keydown", e => {
+    if (e.target.closest("svg") || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "ArrowLeft") { stepCard(-1); e.preventDefault(); }
+    if (e.key === "ArrowRight") { stepCard(1); e.preventDefault(); }
+  });
+  dlg.addEventListener("close", () => {
+    if (!fromPop && location.hash) { if (pushed) history.back(); else history.replaceState(null, "", location.pathname + location.search); }
+    pushed = false; fromPop = false;
+    if (lastFocus && document.contains(lastFocus) && lastFocus.focus) lastFocus.focus();
+  });
+  addEventListener("popstate", () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (order.some(o => o.id === id)) openCard(id, "none");
+    else if (dlg.open) { fromPop = true; dlg.close(); }
+  });
+  let dt2; new ResizeObserver(() => { clearTimeout(dt2); dt2 = setTimeout(drawDetail, 80); }).observe(dPlot);
 
   // ---------- colour scheme picker ----------
   const pickBtn = document.getElementById("pickBtn"), menu = document.getElementById("pickMenu");
@@ -578,7 +903,7 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (current === "auto") applyTheme("auto"); });
 
-  const drawAll = () => plots.forEach(draw);
+  const drawAll = () => plots.forEach(drawCard);
   document.querySelectorAll(".range button").forEach(b => b.addEventListener("click", () => {
     range = Number(b.dataset.range);
     document.querySelectorAll(".range button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
@@ -586,6 +911,9 @@ footer p { max-width: 70ch; margin: 0 auto; padding: 20px 16px 28px; text-align:
   }));
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(drawAll, 80); }).observe(charts);
   drawAll();
+  // deep link: index.html#<product-id> opens that product's detail view
+  const startId = decodeURIComponent(location.hash.slice(1));
+  if (order.some(o => o.id === startId)) openCard(startId, "replace");
 })();
 </script>
 </body>
