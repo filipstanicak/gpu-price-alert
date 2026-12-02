@@ -26,6 +26,7 @@ filters:
     - Amazon.de              # only Amazon itself; marketplace sellers are excluded below
     - Coolblue
     - electronic4you
+    - x-kom                  # large Polish retailer, ships to DE (returns/warranty go to Poland)
   exclude_merchant_keywords: ["marketplace", "ebay", "stores", "filiale"]
 
 rules_default:
