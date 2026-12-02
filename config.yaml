@@ -27,6 +27,21 @@ filters:
     - Coolblue
     - electronic4you
     - x-kom                  # large Polish retailer, ships to DE (returns/warranty go to Poland)
+    # added 2026-12-02 for good ratings: Geizhals >= 4.0 stars with >= 30 ratings (last 12 months),
+    # 25now via Trusted Shops (4.67 from ~1.8k ratings). Poorly rated or unrated shops stay out.
+    - 0815.eu                # 4.7 (4452)
+    - alza.de                # 4.1 (133)
+    - ARLT Computer          # 5.0 (257)
+    - BA-Computer            # 4.3 (1563)
+    - barax                  # 4.6 (95)
+    - DiTech.at              # 4.7 (487)
+    - e-tec.at               # 4.8 (9885)
+    - electronis.de          # 4.8 (444)
+    - I-CS                   # 4.6 (89)
+    - Jacob Elektronik direkt  # 4.1 (4143)
+    - JB-Computer            # 4.7 (30)
+    - neon24.de              # 4.8 (149)
+    - 25now                  # Trusted Shops 4.67
   exclude_merchant_keywords: ["marketplace", "ebay", "stores", "filiale"]
 
 rules_default:
